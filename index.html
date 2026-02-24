@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Countries Website</title>
+<style> 
+    *{ margin:0; padding:0; 
+       box-sizing:border-box; 
+       font-family:Arial; 
+    }
+
+    body { background:#f4f6fb; 
+    }
+
+    .navbar{
+      background:#38bdf8;
+      color:white;
+      display:flex; 
+      justify-content:space-between;
+      align-items:center;
+      padding:15px 25px;
+    }
+
+    .logo{ 
+          font-size:20px; 
+           font-weight:bold; 
+        }
+
+    .search-box{ 
+    display:flex; 
+    gap:5px; 
+}
+
+    .search-box input{
+      padding:6px 10px;
+      border-radius:6px;
+      border:none;
+    }
+
+    .search-box button{
+      padding:6px 12px;
+      border:none;
+      background:black;
+      color:white;
+      border-radius:6px;
+      cursor:pointer;
+    }
+
+    #demo{
+      display:grid;
+      grid-template-columns:repeat(4,1fr);
+      gap:20px;
+      padding:20px;
+    }
+
+    .card{
+      background:white;
+      border-radius:12px;
+      padding:10px;
+      text-align:center;
+      cursor:pointer;
+      transition:0.3s;
+    }
+
+    .card:hover{ transform:scale(1.05); }
+
+    .card img{
+      width:100%;
+      height:160px;
+      object-fit:cover;
+      border-radius:8px;
+    }
+
+    .card h3{ font-size:14px; margin-top:10px; }
+
+    .btn-box{text-align:center; margin-bottom:25px;}
+
+    button{
+      padding:10px 20px;
+      background:black;
+      color:white;
+      border:none;
+      border-radius:8px;
+      cursor:pointer;
+    }
+
+    footer{
+      background:#0ea5e9;
+      color:white;
+      text-align:center;
+      padding:12px;
+      font-size:13px;
+    }  
+  </style>
+</head>
+
+<body>
+
+  <nav class="navbar">
+    <div class="logo">🌍 Countries</div> 
+    <div class="search-box">
+      <input type="text" id="searchInput" placeholder="Search country...">
+      <button onclick="searchCountry()">Search</button>
+    </div>
+  </nav>
+
+  <div id="demo"></div>
+
+  <div class="btn-box">
+    <button id="loadBtn">View More</button> 
+  </div>
+
+  <footer>© 2026 Countries Info Website</footer>
+
+<script>
+  let allData = [];
+  let visibleCount = 16;
+
+  fetch("https://restcountries.com/v3.1/all?fields=name,flags")
+    .then(res => res.json())
+    .then(data => {
+      allData = data;
+      display();
+    });
+
+  function display(){
+    const demo = document.getElementById("demo");
+    demo.innerHTML = "";
+
+    allData.slice(0, visibleCount).forEach(item => {
+      const card = document.createElement("div");
+      card.className = "card";
+
+      card.innerHTML = `
+        <img src="${item.flags.png}">
+        <h3>${item.name.common}</h3>
+      `;
+
+      card.onclick = () => {
+        window.location.href = `details.html?country=${item.name.common}`;
+      };
+
+      demo.appendChild(card);
+    });
+  }
+
+  document.getElementById("loadBtn").onclick = () => {
+    visibleCount += 16;
+    display();
+  };
+
+  function searchCountry(){
+    const input = document.getElementById("searchInput").value.toLowerCase();
+    const filtered = allData.filter(c =>
+      c.name.common.toLowerCase().includes(input)
+    );
+
+    const demo = document.getElementById("demo");
+    demo.innerHTML = "";
+
+    filtered.forEach(item => {
+      const card = document.createElement("div");
+      card.className = "card";
+
+      card.innerHTML = `
+        <img src="${item.flags.png}">
+        <h3>${item.name.common}</h3>
+      `;
+
+      card.onclick = () => {
+        window.location.href = `details.html?country=${item.name.common}`;
+      };
+
+      demo.appendChild(card);
+    });
+  }
+</script>
+
+</body>
+</html>
